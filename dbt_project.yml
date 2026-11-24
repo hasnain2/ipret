@@ -1,0 +1,34 @@
+name: 'ipret'
+version: '1.0.0'
+config-version: 2
+profile: 'ipret'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  ipret:
+    # Staging : virtual data (views), clean + deduplicate
+    staging:
+      +materialized: view
+    # Silver : physical data (SCD Type 2 through snapshots)
+    silver:
+      +materialized: table
+      +schema: silver
+    # Gold : physical data, star schema
+    gold:
+      +materialized: table
+      +schema: gold
+
+seeds:
+  ipret:
+    ref_periodicite_mois:
+      +delimiter: ","

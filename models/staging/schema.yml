@@ -1,0 +1,435 @@
+version: 2
+models:
+- name: stg_type_emprunteur
+  description: Cleaned and deduplicated borrower type reference data from Bronze.
+  columns:
+  - name: cd_type_emprunteur
+    description: Business key of the borrower type, cleaned (trimmed, upper case).
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_type_emprunteur
+    description: Label of the borrower type, cleaned (trimmed, extra whitespace collapsed).
+    data_tests:
+    - not_null
+- name: stg_type_emprunteur_rejected
+  description: borrower type rows rejected during cleaning, kept incrementally to preserve history.
+  columns:
+  - name: rejection_id
+    description: Technical key generated with dbt_utils.generate_surrogate_key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_type_emprunteur_code
+          - missing_type_emprunteur_label
+          - duplicate_key
+- name: stg_statut_emprunteur
+  description: Cleaned and deduplicated borrower status reference data from Bronze.
+  columns:
+  - name: cd_statut_emprunteur
+    description: Business key of the borrower status, cleaned (trimmed, upper case).
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_statut_emprunteur
+    description: Label of the borrower status, cleaned (trimmed, extra whitespace collapsed).
+    data_tests:
+    - not_null
+- name: stg_statut_emprunteur_rejected
+  description: borrower status rows rejected during cleaning, kept incrementally to preserve history.
+  columns:
+  - name: rejection_id
+    description: Technical key generated with dbt_utils.generate_surrogate_key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_statut_emprunteur_code
+          - missing_statut_emprunteur_label
+          - duplicate_key
+- name: stg_type_pret
+  description: Cleaned and deduplicated loan type reference data from Bronze.
+  columns:
+  - name: cd_type_pret
+    description: Business key of the loan type, cleaned (trimmed, upper case).
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_type_pret
+    description: Label of the loan type, cleaned (trimmed, extra whitespace collapsed).
+    data_tests:
+    - not_null
+- name: stg_type_pret_rejected
+  description: loan type rows rejected during cleaning, kept incrementally to preserve history.
+  columns:
+  - name: rejection_id
+    description: Technical key generated with dbt_utils.generate_surrogate_key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_type_pret_code
+          - missing_type_pret_label
+          - duplicate_key
+- name: stg_statut_pret
+  description: Cleaned and deduplicated loan status reference data from Bronze.
+  columns:
+  - name: cd_statut_pret
+    description: Business key of the loan status, cleaned (trimmed, upper case).
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_statut_pret
+    description: Label of the loan status, cleaned (trimmed, extra whitespace collapsed).
+    data_tests:
+    - not_null
+- name: stg_statut_pret_rejected
+  description: loan status rows rejected during cleaning, kept incrementally to preserve history.
+  columns:
+  - name: rejection_id
+    description: Technical key generated with dbt_utils.generate_surrogate_key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_statut_pret_code
+          - missing_statut_pret_label
+          - duplicate_key
+- name: stg_periodicite_remboursement
+  description: Cleaned and deduplicated repayment periodicity reference data from Bronze.
+  columns:
+  - name: cd_periodicite_remboursement
+    description: Business key of the repayment periodicity, cleaned (trimmed, upper case).
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_periodicite_remboursement
+    description: Label of the repayment periodicity, cleaned (trimmed, extra whitespace collapsed).
+    data_tests:
+    - not_null
+- name: stg_periodicite_remboursement_rejected
+  description: repayment periodicity rows rejected during cleaning, kept incrementally to preserve history.
+  columns:
+  - name: rejection_id
+    description: Technical key generated with dbt_utils.generate_surrogate_key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_periodicite_remboursement_code
+          - missing_periodicite_remboursement_label
+          - duplicate_key
+- name: stg_mode_remboursement
+  description: Cleaned and deduplicated repayment mode reference data from Bronze.
+  columns:
+  - name: cd_mode_remboursement
+    description: Business key of the repayment mode, cleaned (trimmed, upper case).
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_mode_remboursement
+    description: Label of the repayment mode, cleaned (trimmed, extra whitespace collapsed).
+    data_tests:
+    - not_null
+- name: stg_mode_remboursement_rejected
+  description: repayment mode rows rejected during cleaning, kept incrementally to preserve history.
+  columns:
+  - name: rejection_id
+    description: Technical key generated with dbt_utils.generate_surrogate_key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_mode_remboursement_code
+          - missing_mode_remboursement_label
+          - duplicate_key
+- name: stg_ref_periodicite_mois
+  description: Number of months between two instalments (seed).
+  columns:
+  - name: cd_periodicite_remboursement
+    description: Periodicity code.
+    data_tests:
+    - unique
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_periodicite_remboursement')
+          field: cd_periodicite_remboursement
+        config:
+          severity: warn
+  - name: nb_mois
+    description: Months between two instalments.
+    data_tests:
+    - not_null
+- name: stg_ref_periodicite_mois_rejected
+  description: Seed rows rejected during cleaning.
+  columns:
+  - name: rejection_id
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_periodicity_code
+          - invalid_months
+          - duplicate_key
+- name: stg_emprunteur
+  description: Cleaned and deduplicated borrowers from Bronze (dates parsed, placeholders to NULL, civility defaulted to 'Inconnu').
+  columns:
+  - name: id_emprunteur
+    description: Business key of the borrower.
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_civilite_emprunteur
+    description: Civility.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - M.
+          - Mme
+          - Inconnu
+  - name: lb_nom_emprunteur
+    description: Last name.
+    data_tests:
+    - not_null
+  - name: lb_prenom_emprunteur
+    description: First name.
+    data_tests:
+    - not_null
+  - name: dt_naissance_emprunteur
+    description: Birth date.
+    data_tests:
+    - not_null
+  - name: lb_email_emprunteur
+    description: E-mail (NULL when invalid).
+  - name: cd_postal_emprunteur
+    description: Postal code (NULL when invalid).
+  - name: cd_type_emprunteur
+    description: Foreign key to the borrower type.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_type_emprunteur')
+          field: cd_type_emprunteur
+        config:
+          severity: warn
+  - name: cd_statut_emprunteur
+    description: Foreign key to the borrower status.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_statut_emprunteur')
+          field: cd_statut_emprunteur
+        config:
+          severity: warn
+- name: stg_emprunteur_rejected
+  description: Borrower rows rejected during cleaning, kept incrementally to preserve history.
+  columns:
+  - name: rejection_id
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_borrower_id
+          - duplicate_key
+          - invalid_birth_date
+          - birth_date_out_of_range
+          - missing_name
+          - missing_type_or_status
+- name: stg_pret
+  description: Cleaned and deduplicated loans from Bronze (2,000 duplicate rows removed, amounts and rates converted to numbers, dates parsed).
+  columns:
+  - name: id_pret
+    description: Business key of the loan.
+    data_tests:
+    - unique
+    - not_null
+  - name: dt_pret
+    description: Loan date.
+    data_tests:
+    - not_null
+  - name: mt_pret
+    description: Loan amount.
+    data_tests:
+    - not_null
+  - name: nb_duree_remboursement
+    description: Loan duration in months.
+    data_tests:
+    - not_null
+  - name: tx_interet_pret
+    description: Interest rate in %.
+    data_tests:
+    - not_null
+  - name: cd_type_pret
+    description: Foreign key to the loan type.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_type_pret')
+          field: cd_type_pret
+        config:
+          severity: warn
+  - name: id_emprunteur
+    description: Foreign key to the borrower.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_emprunteur')
+          field: id_emprunteur
+        config:
+          severity: warn
+  - name: cd_statut_pret
+    description: Foreign key to the loan status.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_statut_pret')
+          field: cd_statut_pret
+        config:
+          severity: warn
+  - name: cd_periodicite_remboursement
+    description: Foreign key to the periodicity.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_periodicite_remboursement')
+          field: cd_periodicite_remboursement
+        config:
+          severity: warn
+- name: stg_pret_rejected
+  description: Loan rows rejected during cleaning (duplicates included), kept incrementally.
+  columns:
+  - name: rejection_id
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_loan_id
+          - duplicate_key
+          - invalid_loan_date
+          - future_loan_date
+          - invalid_loan_amount
+          - invalid_duration
+          - invalid_interest_rate
+          - missing_borrower_id
+          - missing_code
+- name: stg_remboursement
+  description: Cleaned and deduplicated repayments from Bronze (5 date formats parsed, amounts converted to numbers).
+  columns:
+  - name: id_remboursement
+    description: Business key of the repayment.
+    data_tests:
+    - unique
+    - not_null
+  - name: dt_remboursement
+    description: Repayment date.
+    data_tests:
+    - not_null
+  - name: mt_rembourse
+    description: Total amount repaid.
+    data_tests:
+    - not_null
+  - name: mt_capital_paye
+    description: Capital part.
+    data_tests:
+    - not_null
+  - name: mt_interet_paye
+    description: Interest part.
+    data_tests:
+    - not_null
+  - name: cd_mode_remboursement
+    description: Foreign key to the repayment mode.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_mode_remboursement')
+          field: cd_mode_remboursement
+        config:
+          severity: warn
+  - name: id_pret
+    description: Foreign key to the loan.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_pret')
+          field: id_pret
+        config:
+          severity: warn
+- name: stg_remboursement_rejected
+  description: Repayment rows rejected during cleaning, kept incrementally.
+  columns:
+  - name: rejection_id
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+  - name: rejected_reason
+    description: Reason for rejection.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - missing_repayment_id
+          - duplicate_key
+          - invalid_repayment_date
+          - invalid_repayment_amount
+          - missing_loan_id
+          - missing_mode

@@ -1,0 +1,267 @@
+version: 2
+models:
+- name: dim_type_emprunteur
+  description: 'Sub dimension: borrower type (delete and reload).'
+  columns:
+  - name: id_dim_type_emprunteur
+    description: Technical (surrogate) key.
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_type_emprunteur
+    description: Business key.
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_type_emprunteur
+    description: Label.
+    data_tests:
+    - not_null
+- name: dim_statut_emprunteur
+  description: 'Sub dimension: borrower status (delete and reload).'
+  columns:
+  - name: id_dim_statut_emprunteur
+    description: Technical (surrogate) key.
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_statut_emprunteur
+    description: Business key.
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_statut_emprunteur
+    description: Label.
+    data_tests:
+    - not_null
+- name: dim_type_pret
+  description: 'Sub dimension: loan type (delete and reload).'
+  columns:
+  - name: id_dim_type_pret
+    description: Technical (surrogate) key.
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_type_pret
+    description: Business key.
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_type_pret
+    description: Label.
+    data_tests:
+    - not_null
+- name: dim_statut_pret
+  description: 'Sub dimension: loan status (delete and reload).'
+  columns:
+  - name: id_dim_statut_pret
+    description: Technical (surrogate) key.
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_statut_pret
+    description: Business key.
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_statut_pret
+    description: Label.
+    data_tests:
+    - not_null
+- name: dim_periodicite_remboursement
+  description: 'Sub dimension: repayment periodicity (delete and reload).'
+  columns:
+  - name: id_dim_periodicite_remboursement
+    description: Technical (surrogate) key.
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_periodicite_remboursement
+    description: Business key.
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_periodicite_remboursement
+    description: Label.
+    data_tests:
+    - not_null
+  - name: nb_mois
+    description: Months between two instalments.
+- name: dim_mode_remboursement
+  description: 'Sub dimension: repayment mode (delete and reload).'
+  columns:
+  - name: id_dim_mode_remboursement
+    description: Technical (surrogate) key.
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_mode_remboursement
+    description: Business key.
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_mode_remboursement
+    description: Label.
+    data_tests:
+    - not_null
+- name: dim_emprunteur
+  description: Borrower dimension with history (SCD Type 2 from snap_emprunteur).
+  columns:
+  - name: id_dim_emprunteur
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+  - name: valid_from
+    description: Start of validity.
+    data_tests:
+    - not_null
+  - name: valid_to
+    description: End of validity (NULL = current version).
+  - name: is_current_version
+    description: 1 if current version.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - 0
+          - 1
+  - name: id_emprunteur
+    description: Business key.
+    data_tests:
+    - not_null
+  - name: id_dim_type_emprunteur
+    description: Key to dim_type_emprunteur.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_type_emprunteur')
+          field: id_dim_type_emprunteur
+  - name: id_dim_statut_emprunteur
+    description: Key to dim_statut_emprunteur.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_statut_emprunteur')
+          field: id_dim_statut_emprunteur
+- name: dim_pret
+  description: Loan dimension with history (SCD Type 2 from snap_pret). A status change creates a new version.
+  columns:
+  - name: id_dim_pret
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+  - name: valid_from
+    description: Start of validity.
+    data_tests:
+    - not_null
+  - name: valid_to
+    description: End of validity (NULL = current version).
+  - name: is_current_version
+    description: 1 if current version.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - 0
+          - 1
+  - name: id_pret
+    description: Business key.
+    data_tests:
+    - not_null
+  - name: id_dim_type_pret
+    description: Key to dim_type_pret.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_type_pret')
+          field: id_dim_type_pret
+  - name: id_dim_statut_pret
+    description: Key to dim_statut_pret.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_statut_pret')
+          field: id_dim_statut_pret
+  - name: id_dim_periodicite_remboursement
+    description: Key to dim_periodicite_remboursement.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_periodicite_remboursement')
+          field: id_dim_periodicite_remboursement
+- name: dim_calendar
+  description: Calendar dimension 2015-2030 (delete and reload).
+  columns:
+  - name: id_dim_calendar
+    description: Technical key (YYYYMMDD).
+    data_tests:
+    - unique
+    - not_null
+  - name: dt_calendar
+    description: Date.
+    data_tests:
+    - unique
+    - not_null
+- name: fact_remboursement
+  description: 'Repayment fact table (grain: one repayment). Uses the latest version of each SCD2 dimension.'
+  columns:
+  - name: id_remboursement
+    description: Business key.
+    data_tests:
+    - unique
+    - not_null
+  - name: id_dim_calendar
+    description: Key to dim_calendar.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_calendar')
+          field: id_dim_calendar
+  - name: id_dim_emprunteur
+    description: Key to dim_emprunteur.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_emprunteur')
+          field: id_dim_emprunteur
+  - name: id_dim_pret
+    description: Key to dim_pret.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_pret')
+          field: id_dim_pret
+  - name: id_dim_mode_remboursement
+    description: Key to dim_mode_remboursement.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_mode_remboursement')
+          field: id_dim_mode_remboursement
+  - name: mt_rembourse
+    description: Total amount repaid.
+    data_tests:
+    - not_null
+  - name: mt_capital_paye
+    description: Capital part.
+    data_tests:
+    - not_null
+  - name: mt_interet_paye
+    description: Interest part.
+    data_tests:
+    - not_null
+  - name: repayment_count
+    description: Always 1, used for counting.
+    data_tests:
+    - not_null

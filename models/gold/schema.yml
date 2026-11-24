@@ -1,0 +1,74 @@
+version: 2
+models:
+- name: gold_dim_emprunteur
+  description: Denormalized borrower dimension (type and status included).
+  columns:
+  - name: id_dim_emprunteur
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+- name: gold_dim_pret
+  description: Denormalized loan dimension (type, status, periodicity and expected instalments).
+  columns:
+  - name: id_dim_pret
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+- name: gold_dim_calendar
+  description: Calendar dimension.
+  columns:
+  - name: id_dim_calendar
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+- name: gold_dim_mode_remboursement
+  description: Repayment mode dimension.
+  columns:
+  - name: id_dim_mode_remboursement
+    description: Technical key.
+    data_tests:
+    - unique
+    - not_null
+- name: gold_fact_remboursement
+  description: Star schema fact table of repayments.
+  columns:
+  - name: id_remboursement
+    description: Business key.
+    data_tests:
+    - unique
+    - not_null
+  - name: id_dim_calendar
+    description: Key to the calendar.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_calendar')
+          field: id_dim_calendar
+  - name: id_dim_emprunteur
+    description: Key to the borrower.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_emprunteur')
+          field: id_dim_emprunteur
+  - name: id_dim_pret
+    description: Key to the loan.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_pret')
+          field: id_dim_pret
+  - name: id_dim_mode_remboursement
+    description: Key to the repayment mode.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_mode_remboursement')
+          field: id_dim_mode_remboursement
