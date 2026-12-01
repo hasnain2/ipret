@@ -16,13 +16,14 @@ clean-targets:
 
 models:
   ipret:
-    # Staging : virtual data (views), clean + deduplicate
-    staging:
-      +materialized: view
-    # Silver : physical data (SCD Type 2 through snapshots)
+    # Bronze : raw sources only (models/bronze/_sources.yml), nothing built
+    # Silver : clean + deduplicate + reject (cleaning/, views),
+    #          then dimensions and fact with SCD Type 2 history (tables)
     silver:
       +materialized: table
       +schema: silver
+      cleaning:
+        +materialized: view
     # Gold : physical data, star schema
     gold:
       +materialized: table
@@ -30,5 +31,6 @@ models:
 
 seeds:
   ipret:
+    +schema: silver
     ref_periodicite_mois:
       +delimiter: ","
